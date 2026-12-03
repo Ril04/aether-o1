@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER Ø1 — Planar-Magnetic Spatial Headphones</title>
+  <meta name="description" content="AETHER Ø1 flagship wireless planar-magnetic spatial headphones. Grade-5 titanium unibody, 1.8µm graphene transducer, dual N1 silicon, and −48dB adaptive ANC." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307090e' stroke='%23d4af7a' stroke-width='3'/%3E%3Ctext x='32' y='43' font-family='monospace' font-size='32' font-weight='bold' fill='%23d4af7a' text-anchor='middle'%3E%C3%98%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Scroll Progress Hairline -->
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Cinematic Calibration Loader -->
+  <div id="loader" role="status" aria-live="polite">
+    <div class="loader-ring-wrap">
+      <svg class="loader-ring-svg" viewBox="0 0 96 96" aria-hidden="true">
+        <circle class="loader-ring-track" cx="48" cy="48" r="42"></circle>
+        <circle id="loader-ring-fill" class="loader-ring-fill" cx="48" cy="48" r="42"></circle>
+      </svg>
+      <div class="loader-monogram">Ø1</div>
+    </div>
+    <div class="loader-meta">
+      <div class="loader-brand">Aether Acoustics</div>
+      <div id="loader-status" class="loader-status">CALIBRATING PLANAR ENGINE · 0%</div>
+    </div>
+  </div>
+
+  <!-- Fixed 60fps Real-Time Three.js Stage -->
+  <div id="webgl-stage" aria-label="Interactive 3D model of AETHER Ø1 headphones. Drag to rotate.">
+    <canvas id="webgl-canvas"></canvas>
+  </div>
+
+  <!-- 3D-Projected Real-Time Component Callout Pins (Consistent 01-07 + Canopy) -->
+  <div id="callout-layer" aria-hidden="true">
+    <div class="callout-pin" data-pin="sapphire">
+      <div class="callout-dot"></div>
+      <div class="callout-tag"><span>01</span> Sapphire Touch Lens</div>
+    </div>
+    <div class="callout-pin" data-pin="crown">
+      <div class="callout-dot"></div>
+      <div class="callout-tag"><span>02</span> Knurled Titanium Crown</div>
+    </div>
+    <div class="callout-pin" data-pin="shell">
+      <div class="callout-dot"></div>
+      <div class="callout-tag"><span>02</span> Titanium Unibody</div>
+    </div>
+    <div class="callout-pin" data-pin="pcb">
+      <div class="callout-dot"></div>
+      <div class="callout-tag"><span>03</span> Dual N1 Neural DSP</div>
+    </div>
+    <div class="callout-pin" data-pin="stator">
+      <div class="callout-dot"></div>
+      <div class="callout-tag"><span>04</span> N52 Magnet Stator</div>
+    </div>
+    <div class="callout-pin" data-pin="diaphragm">
+      <div class="callout-dot"></div>
+      <div class="callout-tag"><span>05</span> 1.8µm Graphene Film</div>
+    </div>
+    <div class="callout-pin" data-pin="baffle">
+      <div class="callout-dot"></div>
+      <div class="callout-tag"><span>06</span> Phase Waveguide</div>
+    </div>
+    <div class="callout-pin" data-pin="cushion">
+      <div class="callout-dot"></div>
+      <div class="callout-tag"><span>07</span> Lambskin Cushion</div>
+    </div>
+    <div class="callout-pin" data-pin="canopy">
+      <div class="callout-dot"></div>
+      <div class="callout-tag"><span>3D</span> Zero-G Knit Canopy</div>
+    </div>
+  </div>
+
+  <!-- Floating 3D Viewport Controls -->
+  <div id="stage-hud" role="toolbar" aria-label="3D Model Controls">
+    <span class="hud-hint">Drag 3D to rotate · Scroll to tour</span>
+    <button type="button" class="hud-btn" id="hud-zoom-in" title="Zoom In" aria-label="Zoom in 3D model">＋</button>
+    <button type="button" class="hud-btn" id="hud-zoom-out" title="Zoom Out" aria-label="Zoom out 3D model">－</button>
+    <button type="button" class="hud-btn" id="hud-explode" data-custom-sound title="Toggle Exploded View">✦ Explode</button>
+    <button type="button" class="hud-btn" id="hud-reset" title="Reset Camera Angle">⟲ Reset</button>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="site-header">
+    <a href="#hero" class="brand-link">
+      <span class="brand-glyph">Ø</span>
+      <span class="brand-wordmark">Aether</span>
+      <span class="brand-model">Ø1 SERIES</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary Navigation">
+      <a href="#chapter-1" data-nav-link="chapter-1">Architecture</a>
+      <a href="#chapter-2" data-nav-link="chapter-2">Inside Ø1</a>
+      <a href="#finishes" data-nav-link="finishes">Configurator</a>
+      <a href="#acoustic-lab" data-nav-link="acoustic-lab">Acoustic Lab</a>
+      <a href="#specs" data-nav-link="specs">Specs</a>
+      <a href="#compare" data-nav-link="compare">Compare</a>
+      <a href="#faq" data-nav-link="faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" id="sound-toggle" class="sound-btn" data-custom-sound aria-pressed="false" title="Toggle synthesized Web Audio soundscape and UI micro-sounds">
+        <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span><span class="sound-prefix">Sound: </span><span id="sound-state-word">Off</span></span>
+      </button>
+      <button type="button" class="btn-primary" data-open-preorder>
+        <span>Reserve<span class="cta-extra"> Ø1</span> · <span data-price-text>$890</span></span>
+      </button>
+      <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Toggle navigation menu">☰</button>
+    </div>
+  </header>
+
+  <!-- Mobile & Tablet Slide-Down Navigation Drawer -->
+  <nav id="mobile-nav-drawer" class="mobile-nav-drawer" aria-label="Mobile Navigation" aria-hidden="true" inert>
+    <a href="#hero" data-nav-link="hero">Overview</a>
+    <a href="#chapter-1" data-nav-link="chapter-1">01 Architecture</a>
+    <a href="#chapter-2" data-nav-link="chapter-2">02 Exploded Stack</a>
+    <a href="#chapter-3" data-nav-link="chapter-3">03 Ergonomics</a>
+    <a href="#finishes" data-nav-link="finishes">Configurator</a>
+    <a href="#acoustic-lab" data-nav-link="acoustic-lab">Acoustic Lab</a>
+    <a href="#specs" data-nav-link="specs">Specifications</a>
+    <a href="#compare" data-nav-link="compare">Compare &amp; FAQ</a>
+  </nav>
+
+  <main>
+    <!-- 1. HERO SECTION -->
+    <section id="hero" class="hero-section" data-section="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">Reference Planar-Magnetic Spatial Audio</div>
+          <h1 class="hero-title">
+            Silence, sculpted in <span class="text-gradient">solid titanium.</span>
+          </h1>
+          <p class="hero-lead">
+            Meet <strong>AETHER Ø1</strong>. A 1.8-micron nanoscale graphene planar transducer suspended inside CNC-milled Grade-5 titanium — delivering 24-bit/192kHz UWB wireless lossless, 32-bit/384kHz USB-C DAC clarity, and −48 dB phase-locked silence.
+          </p>
+          <div class="hero-cta-row">
+            <button type="button" class="btn-primary btn-lg" data-open-preorder>
+              Pre-Order Batch 01 — <span data-price-text>$890</span>
+            </button>
+            <a href="#acoustic-lab" class="btn-secondary">
+              Enter Acoustic Lab ♪
+            </a>
+          </div>
+          <div class="hero-metrics">
+            <div class="metric-item">
+              <strong>5Hz–55kHz</strong>
+              <span>Planar Bandwidth</span>
+            </div>
+            <div class="metric-item">
+              <strong>−48 dB</strong>
+              <span>Adaptive Hybrid ANC</span>
+            </div>
+            <div class="metric-item">
+              <strong>62 Hours</strong>
+              <span>Continuous Playback</span>
+            </div>
+          </div>
+        </div>
+        <div></div>
+      </div>
+    </section>
+
+    <!-- 2A. CHAPTER 01: UNIBODY & CROWN -->
+    <section id="chapter-1" class="story-chapter align-right" data-section="chapter1">
+      <div class="container">
+        <article class="story-card">
+          <div class="chapter-num">CHAPTER 01 // EXTERIOR PRECISION</div>
+          <div class="eyebrow">Grade-5 Titanium &amp; Sapphire</div>
+          <h2>Milled from a single billet. Tuned to the touch.</h2>
+          <p>
+            Every Ø1 housing undergoes 42 minutes of 5-axis CNC machining for zero acoustic resonance, crowned with an optical-grade tinted sapphire touch plate and a 60-detent Hall-effect titanium dial for effortless analog volume and ANC control.
+          </p>
+          <ul class="callout-spec-list">
+            <li><span>Chassis Alloy</span><strong>Satin PVD Grade-5 Ti-6Al-4V</strong></li>
+            <li><span>Outer Lens</span><strong>Chemically Strengthened Sapphire</strong></li>
+            <li><span>Crown Mechanism</span><strong>Contactless Magnetic Hall Sensor</strong></li>
+            <li><span>Diamond Chamfer</span><strong>0.35 mm Specular Bevel</strong></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2B. CHAPTER 02: 7-LAYER EXPLODED VIEW -->
+    <section id="chapter-2" class="story-chapter align-left" data-section="chapter2">
+      <div class="container">
+        <article class="story-card">
+          <div class="chapter-num">CHAPTER 02 // EXPLODED TRANSDUCER STACK</div>
+          <div class="eyebrow">7-Layer Acoustic Architecture</div>
+          <h2>Zero cone breakup. Microscopic speed.</h2>
+          <p>
+            Conventional dynamic cones flex and distort at high excursion. Ø1 suspends a featherweight 1.8µm graphene-beryllium film between dual N52 neodymium stator arrays — driven uniformly across its entire 50mm surface by dual AETHER N1 silicon cores.
+          </p>
+          <ul class="callout-spec-list">
+            <li><span>Diaphragm Mass</span><strong>1.8 µm Vapor-Deposited Graphene</strong></li>
+            <li><span>Magnetic Flux</span><strong>1.4 Tesla Dual N52 Push-Pull Array</strong></li>
+            <li><span>Harmonic Distortion</span><strong>&lt; 0.04% THD @ 100 dB SPL</strong></li>
+            <li><span>Neural Compute</span><strong>384,000 Phase Corrections / Sec</strong></li>
+          </ul>
+
+          <div class="explode-controls">
+            <div class="explode-slider-row">
+              <span>EXPLODED ASSEMBLY SEPARATION</span>
+              <strong id="explode-pct">0%</strong>
+            </div>
+            <input type="range" id="explode-slider" class="explode-range" min="0" max="100" value="0" aria-label="Exploded view separation percentage" />
+            <div class="part-pills" role="group" aria-label="Highlight internal 3D layer">
+              <button type="button" class="part-pill" data-highlight="sapphire">01 Sapphire</button>
+              <button type="button" class="part-pill" data-highlight="shell">02 Titanium Shell</button>
+              <button type="button" class="part-pill" data-highlight="pcb">03 N1 Dual DSP</button>
+              <button type="button" class="part-pill" data-highlight="stator">04 N52 Stator</button>
+              <button type="button" class="part-pill" data-highlight="diaphragm">05 Graphene Film</button>
+              <button type="button" class="part-pill" data-highlight="baffle">06 Waveguide</button>
+              <button type="button" class="part-pill" data-highlight="cushion">07 Lambskin Pad</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2C. CHAPTER 03: ZERO-GRAVITY CANOPY -->
+    <section id="chapter-3" class="story-chapter align-right" data-section="chapter3">
+      <div class="container">
+        <article class="story-card">
+          <div class="chapter-num">CHAPTER 03 // WEIGHTLESS SUSPENSION</div>
+          <div class="eyebrow">Ergonomic Equilibrium</div>
+          <h2>318 grams that vanish on contact.</h2>
+          <p>
+            Twin spring-titanium headband rails suspend a breathable 3D-knit tension canopy that distributes weight evenly across your cranial arch, paired with magnetic slow-rebound lambskin cushions sculpted for eyeglasses and marathon studio sessions.
+          </p>
+          <ul class="callout-spec-list">
+            <li><span>Total Mass</span><strong>318 g Balanced Center-of-Gravity</strong></li>
+            <li><span>Gimbal Articulation</span><strong>110° Swivel · 22° Dual-Axis Gimbal</strong></li>
+            <li><span>Ear Cushions</span><strong>Magnetic Swap · Full-Grain Lambskin</strong></li>
+            <li><span>Clamping Force</span><strong>Calibrated 3.6 N Comfort Curve</strong></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+    <!-- 4. LIVE BESPOKE FINISH CONFIGURATOR -->
+    <section id="finishes" class="config-section" data-section="config">
+      <div class="container config-layout">
+        <div class="config-panel">
+          <div class="eyebrow">Atelier Configurator</div>
+          <h2>Make Ø1 unmistakably yours.</h2>
+          <p class="config-subtitle">
+            Select your edition, satin PVD titanium finish, diamond-cut accent, and complimentary custom laser engraving — rendered live on the 3D model.
+          </p>
+
+          <div class="config-edition-row" role="radiogroup" aria-label="Select Edition">
+            <button type="button" class="edition-card active" data-edition="standard" data-price="890" role="radio" aria-checked="true">
+              <strong>AETHER Ø1</strong>
+              <span>$890 · Flagship</span>
+            </button>
+            <button type="button" class="edition-card" data-edition="studio" data-price="1190" role="radio" aria-checked="false">
+              <strong>Ø1 Studio</strong>
+              <span>$1,190 · + UWB Dongle &amp; 4.4mm</span>
+            </button>
+          </div>
+
+          <div class="config-group">
+            <div class="config-label-row">
+              <span>01 // Finish Colorway</span>
+              <strong id="active-finish-name">Obsidian Titanium</strong>
+            </div>
+            <div class="swatch-row" role="radiogroup" aria-label="Headphone Finish">
+              <button type="button" class="swatch-btn active" data-finish="obsidian" data-custom-sound aria-checked="true" role="radio">
+                <span class="swatch-orb" style="background: linear-gradient(135deg, #272a32, #0b0d12);"></span>
+                <span>Obsidian</span>
+              </button>
+              <button type="button" class="swatch-btn" data-finish="lunar" data-custom-sound aria-checked="false" role="radio">
+                <span class="swatch-orb" style="background: linear-gradient(135deg, #f0f2f6, #98a0ae);"></span>
+                <span>Lunar</span>
+              </button>
+              <button type="button" class="swatch-btn" data-finish="bronze" data-custom-sound aria-checked="false" role="radio">
+                <span class="swatch-orb" style="background: linear-gradient(135deg, #b87b56, #3a2319);"></span>
+                <span>Bronze</span>
+              </button>
+              <button type="button" class="swatch-btn" data-finish="emerald" data-custom-sound aria-checked="false" role="radio">
+                <span class="swatch-orb" style="background: linear-gradient(135deg, #3c6e61, #122420);"></span>
+                <span>Emerald</span>
+              </button>
+              <button type="button" class="swatch-btn" data-finish="cobalt" data-custom-sound aria-checked="false" role="radio">
+                <span class="swatch-orb" style="background: linear-gradient(135deg, #3c5d9c, #111b33);"></span>
+                <span>Cobalt</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="config-group">
+            <div class="config-label-row">
+              <span>02 // Diamond-Cut Chamfer Trim</span>
+              <strong id="active-trim-name">24K Champagne</strong>
+            </div>
+            <div class="trim-row" role="radiogroup" aria-label="Chamfer Accent Trim">
+              <button type="button" class="trim-btn active" data-trim="champagne" data-custom-sound role="radio" aria-checked="true">24K Champagne</button>
+              <button type="button" class="trim-btn" data-trim="titanium" data-custom-sound role="radio" aria-checked="false">Raw Titanium</button>
+              <button type="button" class="trim-btn" data-trim="stealth" data-custom-sound role="radio" aria-checked="false">Stealth Carbon</button>
+            </div>
+          </div>
+
+          <div class="config-group">
+            <div class="config-label-row">
+              <span>03 // Custom Laser Engraving (Live 3D)</span>
+              <strong id="engrave-preview-label">AETHER Ø1</strong>
+            </div>
+            <div class="engrave-row">
+              <input type="text" id="engrave-input" class="engrave-input" maxlength="10" placeholder="TYPE INITIALS (E.G. MK · 01)" aria-label="Custom laser engraving text" />
+              <button type="button" id="focus-engrave-btn" class="focus-engrave-btn" title="Zoom camera onto 3D laser engraving">✦ Zoom Etch</button>
+            </div>
+          </div>
+
+          <div class="config-footer">
+            <div class="config-price">
+              <strong id="config-price-display">$890</strong>
+              <span>Includes Milled Vault &amp; USB-C DAC Cable</span>
+            </div>
+            <button type="button" class="btn-primary btn-lg" data-open-preorder>
+              Reserve Build →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. INTERACTIVE WEB AUDIO ACOUSTIC LAB -->
+    <section id="acoustic-lab" class="solid-section" data-section="lab">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Synthesized Web Audio Studio</div>
+          <h2>Hear the Ø1 acoustic signature — synthesized live in your browser.</h2>
+          <p>
+            Zero pre-recorded MP3s. Our real-time Web Audio DSP engine synthesizes polyphonic harmonics, algorithmic hall convolution, −48 dB phase-inverted ANC noise cancellation, and 360° HRTF binaural spatial positioning on the fly.
+          </p>
+        </div>
+
+        <div class="lab-grid">
+          <div class="lab-card">
+            <div class="lab-top-row">
+              <button type="button" id="demo-play-btn" class="demo-play-btn" data-custom-sound>
+                <span id="demo-play-icon">▶</span>
+                <span id="demo-play-text">Launch Spatial Sound Demo</span>
+              </button>
+              <div class="preset-tabs" role="group" aria-label="Acoustic Tuning Profile">
+                <button type="button" class="chip-btn active" data-preset="velvet" data-custom-sound>Velvet Analog</button>
+                <button type="button" class="chip-btn" data-preset="reference" data-custom-sound>Studio Reference</button>
+                <button type="button" class="chip-btn" data-preset="subbass" data-custom-sound>Planar Sub-Bass</button>
+              </div>
+            </div>
+
+            <canvas id="spectrum-canvas" width="720" height="184" aria-label="Real-time logarithmic frequency spectrum and waveform analyzer"></canvas>
+
+            <div class="anc-box">
+              <div class="anc-readout">
+                <strong>Live ANC Cabin Noise Simulator</strong>
+                <span id="anc-status-text">ADAPTIVE ANC ENGAGED · −48 dB PHASE-INVERTED SILENCE</span>
+              </div>
+              <div class="anc-modes" role="group" aria-label="Noise Control Mode">
+                <button type="button" class="chip-btn" data-anc="transparency" data-custom-sound>Transparency</button>
+                <button type="button" class="chip-btn active" data-anc="anc" data-custom-sound>Adaptive ANC (−48dB)</button>
+                <button type="button" class="chip-btn" data-anc="studio" data-custom-sound>Pure Studio (+Air)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-card spatial-stage-wrap">
+            <div style="text-align:center;">
+              <div class="bento-kicker">360° HRTF BINAURAL STAGE</div>
+              <p style="font-size:13.5px;color:var(--text-secondary);">Drag the golden acoustic emitter around the listener or toggle Auto-Orbit to test 3D spatial separation.</p>
+            </div>
+
+            <div id="spatial-pad" aria-label="360 degree spatial audio position pad">
+              <div class="spatial-listener">YOU</div>
+              <div id="spatial-source"></div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;">
+              <span id="spatial-coords" class="spatial-coords">AZIMUTH: 000° · DIST: 0.78m</span>
+              <button type="button" id="spatial-orbit-btn" class="chip-btn active">Auto-Orbit: On</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. DETAILED TECHNICAL SPECIFICATIONS -->
+    <section id="specs" class="solid-section" data-section="specs">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Engineering Blueprint</div>
+          <h2>Obsessive numbers. Zero compromises.</h2>
+          <p>Every tolerance measured in microns, backed by replaceable modular wear components built to perform for a decade.</p>
+        </div>
+
+        <div class="specs-bento">
+          <div class="bento-card span-2">
+            <div class="bento-kicker">Planar-Magnetic Transducer</div>
+            <div class="bento-big">5 Hz – 55,000 Hz</div>
+            <p>50mm custom vapor-deposited graphene-beryllium membrane etched with 14-turn gold-clad aluminum voice traces for piston-like transient accuracy.</p>
+          </div>
+          <div class="bento-card">
+            <div class="bento-kicker">Total Harmonic Distortion</div>
+            <div class="bento-big">&lt; 0.04%</div>
+            <p>Measured at 1 kHz, 100 dB SPL — ten times cleaner than typical dynamic drivers.</p>
+          </div>
+          <div class="bento-card">
+            <div class="bento-kicker">Endurance &amp; Charge</div>
+            <div class="bento-big">62 Hours</div>
+            <p>Continuous ANC + Spatial playback. 10-minute USB-C PD warp charge adds 9 hours.</p>
+          </div>
+        </div>
+
+        <div class="spec-columns">
+          <div class="spec-table-block">
+            <h3>Acoustics &amp; Silicon</h3>
+            <dl class="spec-dl">
+              <div><dt>Driver Architecture</dt><dd>50mm Push-Pull Planar Magnetic</dd></div>
+              <div><dt>Magnet Assembly</dt><dd>Dual-Sided N52 Neodymium (1.4 T)</dd></div>
+              <div><dt>Acoustic Processor</dt><dd>Dual AETHER N1 DSP (18.4 TOPS)</dd></div>
+              <div><dt>Internal USB-C DAC</dt><dd>Balanced 32-bit / 384kHz Discrete Class-AB/D</dd></div>
+              <div><dt>Active Noise Control</dt><dd>8-Mic Beamforming Hybrid (−48 dB Peak)</dd></div>
+              <div><dt>Spatial Tracking</dt><dd>6-Axis IMU Head-Tracked HRTF Audio</dd></div>
+            </dl>
+          </div>
+
+          <div class="spec-table-block">
+            <h3>Connectivity, Build &amp; Power</h3>
+            <dl class="spec-dl">
+              <div><dt>Wireless Audio</dt><dd>24-bit/192kHz UWB, BT 5.4, LDAC, aptX Lossless</dd></div>
+              <div><dt>Wired Interfaces</dt><dd>32-bit/384kHz USB-C + 3.5mm / 4.4mm Balanced</dd></div>
+              <div><dt>Multipoint Latency</dt><dd>3-Device Seamless · 14 ms UWB Studio Link</dd></div>
+              <div><dt>Materials</dt><dd>Grade-5 Titanium, Sapphire Glass, Full-Grain Lambskin</dd></div>
+              <div><dt>Serviceable Power</dt><dd>Modular 1,180 mAh Silicon-Anode Cell &amp; Magnetic Pads</dd></div>
+              <div><dt>Weight &amp; Protection</dt><dd>318 g · IP54 Acoustic Nano-Coating</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. COMPARISON TABLE -->
+    <section id="compare" class="solid-section" data-section="compare">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Lineup &amp; Benchmark Comparison</div>
+          <h2>A generational leap past dynamic headphones.</h2>
+          <p>Compare AETHER Ø1 and Ø1 Studio Edition against conventional flagship wireless ANC headphones.</p>
+        </div>
+
+        <div class="compare-swipe-hint" aria-hidden="true">Swipe horizontally to compare editions →</div>
+        <div class="compare-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Specification / Feature</th>
+                <th class="featured-col">AETHER Ø1 ($890)</th>
+                <th>AETHER Ø1 Studio ($1,190)</th>
+                <th>Typical Flagship ANC ($549)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Transducer Technology</td>
+                <td class="featured-col"><strong>50mm Graphene Planar</strong></td>
+                <td><strong>50mm Hand-Matched Planar</strong></td>
+                <td>40mm Dynamic Dome</td>
+              </tr>
+              <tr>
+                <td>Frequency Bandwidth</td>
+                <td class="featured-col">5 Hz – 55 kHz</td>
+                <td>4 Hz – 60 kHz (±1.5 dB Calibrated)</td>
+                <td>20 Hz – 20 kHz</td>
+              </tr>
+              <tr>
+                <td>Lossless Digital &amp; Wireless</td>
+                <td class="featured-col"><span class="check-yes">✓</span> 32-bit USB-C &amp; UWB Ready</td>
+                <td><span class="check-yes">✓</span> + UWB Studio Dongle &amp; 4.4mm Cable</td>
+                <td><span class="check-no">—</span> Lossy Bluetooth Only</td>
+              </tr>
+              <tr>
+                <td>Grade-5 Titanium + Sapphire Unibody</td>
+                <td class="featured-col"><span class="check-yes">✓</span> Satin PVD Titanium</td>
+                <td><span class="check-yes">✓</span> + Serialized Studio Plaque</td>
+                <td><span class="check-no">—</span> Polycarbonate / Stamped Sheet</td>
+              </tr>
+              <tr>
+                <td>Adaptive −48 dB Phase-Locked ANC</td>
+                <td class="featured-col"><span class="check-yes">✓</span> 8-Mic Array</td>
+                <td><span class="check-yes">✓</span> 8-Mic Array + Mastering Air EQ</td>
+                <td><span class="check-no">—</span> ~30–36 dB Standard ANC</td>
+              </tr>
+              <tr>
+                <td>Magnetic Cushions &amp; 1,180 mAh Cell</td>
+                <td class="featured-col"><span class="check-yes">✓</span> Modular Design</td>
+                <td><span class="check-yes">✓</span> + Extra Alcantara Pad Set</td>
+                <td><span class="check-no">—</span> Glued Non-Serviceable Cell</td>
+              </tr>
+              <tr>
+                <td>Battery Endurance (ANC Active)</td>
+                <td class="featured-col"><strong>62 Hours</strong></td>
+                <td><strong>62 Hours</strong></td>
+                <td>24 – 30 Hours</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. INTERACTIVE FAQ -->
+    <section id="faq" class="solid-section" data-section="faq">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Questions &amp; Engineering Notes</div>
+          <h2>Frequently asked questions.</h2>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button type="button" class="faq-trigger" aria-expanded="true">
+              <span>Why does a planar-magnetic driver sound cleaner than a standard headphone speaker?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-panel" style="max-height: 220px;">
+              <div class="faq-panel-inner">
+                Standard dynamic speakers push a cone from a single tiny voice coil at the center, causing the edges to flex and blur fast transients. AETHER Ø1 etches conductors across the entire 1.8µm flat vapor-deposited graphene film suspended between dual N52 magnet arrays — moving every square millimeter in unison with sub-0.04% distortion.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Can I listen wired or lossless if the battery ever runs flat?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-panel-inner">
+                Yes. Planar-magnetic transducers present a purely resistive 32-ohm load, so you can listen passively via the braided 3.5mm analog cable (or 4.4mm balanced Pentaconn cable on Ø1 Studio) with zero battery power, stream 24-bit/192kHz wirelessly over UWB, or connect via USB-C for bit-perfect 32-bit/384kHz DAC playback while fast-charging.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>How do the replaceable ear cushions and serviceable battery work?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-panel-inner">
+                Each full-grain lambskin cushion snaps into alignment automatically via six hidden neodymium locating pins — swappable in two seconds. Underneath the left acoustic baffle, four precision Torx screws grant clean plug-and-play access to the modular 1,180 mAh silicon-anode cell so your headphones never become e-waste.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Is Ø1 comfortable with glasses and during 8-hour studio or flight days?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-panel-inner">
+                Yes. Dual-density acoustic memory foam uses softer temple relief zones to maintain an airtight −48 dB bass seal around eyewear frames without pressure hotspots, while the breathable 3D-knit suspension canopy eliminates top-of-head heat buildup.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>What comes inside the milled aluminum presentation case?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-panel-inner">
+                Every Ø1 ships in a microfiber-lined hardshell travel vault containing the headphones, a 1.5m braided OCC copper USB-C lossless cable, a 1.5m balanced 3.5mm analog cable, a machined 6.35mm studio adapter, and a factory frequency-response certificate. Ø1 Studio adds the plug-and-play UWB lossless transmitter dongle, 4.4mm balanced cable, and spare Alcantara pads.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. PRE-ORDER CALL TO ACTION -->
+    <section id="reserve-cta" class="solid-section" data-section="cta">
+      <div class="container">
+        <div class="cta-banner">
+          <div>
+            <div class="eyebrow">First Production Allocation · Batch 01</div>
+            <h2>Ready to experience AETHER Ø1?</h2>
+            <p>Configure your titanium colorway and custom engraving, and claim an instant serialized Batch 01 demo allocation pass.</p>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button type="button" class="btn-primary btn-lg" data-open-preorder>
+              Reserve Your Ø1 — <span data-price-text>$890</span>
+            </button>
+            <a href="#finishes" class="btn-secondary">Customize Finish ↑</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong style="color:var(--text-primary);letter-spacing:0.14em;">AETHER ACOUSTICS</strong> · Original Fictional Flagship Concept Showcase (Three.js + Web Audio API)
+      </div>
+      <div>
+        100% Offline Real-Time 3D &amp; Synthesized Sound · No Real Payments Collected
+      </div>
+    </div>
+  </footer>
+
+  <!-- INTERACTIVE FAKE PRE-ORDER DRAWER (WAI-ARIA Focus & Inert Safe) -->
+  <div id="preorder-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true" inert>
+    <div class="preorder-drawer">
+      <div class="drawer-head">
+        <div>
+          <div class="eyebrow" style="margin-bottom:4px;">Batch 01 Allocation</div>
+          <h3 id="drawer-title" style="font-size:22px;letter-spacing:-0.02em;">Reserve AETHER Ø1</h3>
+        </div>
+        <button type="button" id="drawer-close" class="drawer-close" aria-label="Close reservation drawer">✕</button>
+      </div>
+
+      <div class="demo-notice">
+        ✦ <strong>Interactive Showcase Concept:</strong> Fictional product reservation preview. No credit card or real payment is requested or processed.
+      </div>
+
+      <div>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;font-family:var(--font-mono);text-transform:uppercase;">Select Edition</div>
+        <div class="edition-cards" role="radiogroup" aria-label="Reservation Edition">
+          <button type="button" class="edition-card active" data-edition="standard" data-price="890" role="radio" aria-checked="true">
+            <strong>AETHER Ø1</strong>
+            <span>$890 · Flagship Edition</span>
+          </button>
+          <button type="button" class="edition-card" data-edition="studio" data-price="1190" role="radio" aria-checked="false">
+            <strong>Ø1 Studio</strong>
+            <span>$1,190 · + UWB Dongle &amp; 4.4mm</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="summary-box">
+        <div class="summary-row"><span>Selected Edition</span><strong id="summary-edition">AETHER Ø1 Flagship</strong></div>
+        <div class="summary-row"><span>Selected Colorway</span><strong id="summary-finish">Obsidian Titanium</strong></div>
+        <div class="summary-row"><span>Chamfer Accent</span><strong id="summary-trim">24K Champagne</strong></div>
+        <div class="summary-row"><span>Laser Engraving</span><strong id="summary-engrave">AETHER Ø1</strong></div>
+        <div class="summary-row" style="border-top:1px solid var(--border-subtle);padding-top:10px;">
+          <span>Estimated Allocation Total</span><strong id="summary-total" style="color:var(--accent);font-size:18px;">$890 USD</strong>
+        </div>
+      </div>
+
+      <form id="preorder-form" style="display:grid;gap:13px;">
+        <div class="form-field">
+          <label for="res-name">Collector Name</label>
+          <input type="text" id="res-name" placeholder="Alex Mercer" required />
+        </div>
+        <div class="form-field">
+          <label for="res-email">Dispatch Notification Email (Demo)</label>
+          <input type="email" id="res-email" placeholder="alex@studio.example" required />
+        </div>
+        <button type="submit" class="btn-primary btn-lg" data-custom-sound style="width:100%;">
+          Generate Demo Allocation Pass
+        </button>
+      </form>
+
+      <div id="reservation-ticket" class="reservation-ticket" aria-live="polite">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);letter-spacing:0.14em;">ALLOCATION CONFIRMED (DEMO)</div>
+        <div id="ticket-code" class="ticket-code">AE-Ø1-0842</div>
+        <p id="ticket-details" style="font-size:13px;color:var(--text-secondary);"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Local Offline Scripts (Works via double-click file:// AND localhost) -->
+  <script src="vendor/three.bundle.min.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
